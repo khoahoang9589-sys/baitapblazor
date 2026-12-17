@@ -1,0 +1,7 @@
+body { font-family: Arial, sans-serif; }
+.sidebar { width: 200px; background-color: #f8f9fa; padding: 1rem; float: left; height: 100vh; }
+main { margin-left: 210px; padding: 1rem; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { border: 1px solid #dee2e6; padding: .75rem; }
+.btn { margin-right: 5px; }
+.form-group { margin-bottom: 1rem; }

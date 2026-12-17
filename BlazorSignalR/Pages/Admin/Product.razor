@@ -1,0 +1,50 @@
+@page "/admin/product/{id:int?}"
+@using System.ComponentModel.DataAnnotations
+@using ProductModel = ProductSignalRDemo.Models.Product
+@inject IProductService ProductService
+@inject NavigationManager Nav
+
+<h3>@(IsEdit ? "Edit" : "Add") Product</h3>
+
+<EditForm Model="product" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <div class="form-group">
+        <label>Name:</label>
+        <InputText @bind-Value="product.Name" class="form-control" />
+    </div>
+    <div class="form-group">
+        <label>Price:</label>
+        <InputNumber @bind-Value="product.Price" class="form-control" step="0.01" />
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <button type="button" class="btn btn-secondary" @onclick="GoBack">Cancel</button>
+</EditForm>
+
+@code {
+    [Parameter] public int? Id { get; set; }
+    private bool IsEdit => Id.HasValue;
+    private ProductModel product = new();
+
+    protected override void OnInitialized()
+    {
+        if (Id is int id)
+        {
+            var existing = ProductService.GetAll().FirstOrDefault(p => p.Id == id);
+            if (existing is not null)
+                product = new ProductModel { Id = existing.Id, Name = existing.Name, Price = existing.Price };
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        if (IsEdit)
+            await ProductService.UpdateAsync(product);
+        else
+            await ProductService.AddAsync(product);
+
+        Nav.NavigateTo("/admin/product-management");
+    }
+
+    private void GoBack() => Nav.NavigateTo("/admin/product-management");
+}

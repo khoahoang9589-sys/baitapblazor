@@ -1,0 +1,44 @@
+@page "/admin/product-management"
+@using ProductModel = ProductSignalRDemo.Models.Product
+@inject IProductService ProductService
+@inject NavigationManager Nav
+
+<h3>Product Management</h3>
+
+<table class="table">
+    <thead>
+        <tr><th>ID</th><th>Name</th><th>Price</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var p in products)
+        {
+            <tr>
+                <td>@p.Id</td>
+                <td>@p.Name</td>
+                <td>@p.Price:C</td>
+                <td>
+                    <button class="btn btn-sm btn-primary" @onclick="() => EditProduct(p.Id)">Edit</button>
+                    <button class="btn btn-sm btn-danger" @onclick="() => DeleteProduct(p.Id)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+<button class="btn btn-success" @onclick="AddNew">Add New Product</button>
+
+@code {
+    private List<ProductModel> products = new();
+
+    protected override void OnInitialized() => Refresh();
+
+    private void Refresh() => products = ProductService.GetAll().ToList();
+    private void EditProduct(int id) => Nav.NavigateTo($"/admin/product/{id}");
+
+    private async Task DeleteProduct(int id)
+    {
+        await ProductService.DeleteAsync(id);
+        Refresh();
+    }
+
+    private void AddNew() => Nav.NavigateTo("/admin/product");
+}

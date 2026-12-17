@@ -1,0 +1,51 @@
+@page "/home"
+@namespace ProductSignalRDemo.Pages
+@using Microsoft.AspNetCore.SignalR.Client
+@inject NavigationManager Nav
+@inject IProductService ProductService
+
+<h1>Products</h1>
+
+<ul class="product-list">
+    @foreach (var product in products)
+    {
+        <li>@product.Name - @product.Price:C</li>
+    }
+</ul>
+
+@code {
+    private readonly List<Product> products = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        products.AddRange(ProductService.GetAll());
+
+        var hubConnection = new HubConnectionBuilder()
+            .WithUrl(Nav.ToAbsoluteUri("/productHub"))
+            .Build();
+
+        hubConnection.On<ProductDto>("ReceiveProduct", dto =>
+        {
+            var existing = products.FirstOrDefault(p => p.Id == dto.Id);
+            if (existing is not null)
+            {
+                existing.Name = dto.Name;
+                existing.Price = dto.Price;
+            }
+            else
+            {
+                products.Add(new Product { Id = dto.Id, Name = dto.Name, Price = dto.Price });
+            }
+
+            _ = InvokeAsync(StateHasChanged);
+        });
+
+        hubConnection.On<int>("RemoveProduct", id =>
+        {
+            products.RemoveAll(p => p.Id == id);
+            _ = InvokeAsync(StateHasChanged);
+        });
+
+        await hubConnection.StartAsync();
+    }
+}
